@@ -19,12 +19,8 @@ export default function Login() {
     try {
       await login({email, password});
       setMsg("Login successful! Redirecting to products list...");
-
-      // 👇 5 sec ke baad redirect
-    setTimeout(() => {
       navigate("/products");
-    }, 5000);
-
+   
     } catch (error) {
       setErr(error?.response?.data?.error || "Login failed");
     }

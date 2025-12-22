@@ -15,6 +15,7 @@ export default function CartProvider({ children }) {
     try {
       const res = await getCart();
       setCart(res.data || { products: [] });
+      console.log("🔄 Cart refreshed:", res.data); // ✅ Console log
     } finally {
       setLoading(false);
     }
@@ -24,14 +25,61 @@ export default function CartProvider({ children }) {
     refresh();
   }, [token]);
 
+  // ✅ single product add
+  const addToCart = async (product, quantity = 1) => {
+    // 🔴 Guard: invalid product
+    if (!product?._id) {
+      console.warn("⚠️ Invalid product passed to addToCart:", product);
+      return;
+    }
+
+    console.log("🛒 addToCart called with:", product._id, "qty:", quantity);
+
+    const existing = cart?.products?.find((p) => p.product._id === product._id);
+
+    // 🔴 Guard: agar product already cart me hai to ignore
+    if (existing) {
+      console.warn("⚠️ Product already in cart, ignoring:", product._id);
+      return;
+    }
+
+    const currentQty = existing ? existing.quantity : 0;
+    const newQty = Math.min(currentQty + quantity, product.stock);
+
+    console.log("📦 Current qty:", currentQty, "➡️ New qty:", newQty);
+
+    if (newQty === currentQty) {
+      alert("Stock limit reached!");
+      return;
+    }
+
+    // 🔴 Guard: prevent duplicate backend calls
+    if (loading) {
+      console.warn("⏳ Skipping addToCart because loading is true");
+      return;
+    }
+
+    setLoading(true); // 🔴 Mark loading before backend call
+    try {
+      await addToCartBulk({
+        products: [{ productId: product._id, quantity: newQty }],
+      });
+      console.log("✅ Backend updated for product:", product._id, "qty:", newQty);
+
+      await refresh();
+    } finally {
+      setLoading(false); // 🔴 Reset loading after refresh
+    }
+  };
+
   const addBulk = async (items) => {
-    // items: [{ productId, quantity }]
+    console.log("🛒 addBulk called with items:", items);
     await addToCartBulk({ products: items });
     await refresh();
   };
 
   return (
-    <CartContext.Provider value={{ cart, loading, refresh, addBulk }}>
+    <CartContext.Provider value={{ cart, loading, refresh, addBulk, addToCart }}>
       {children}
     </CartContext.Provider>
   );
