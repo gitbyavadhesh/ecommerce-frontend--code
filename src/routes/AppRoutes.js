@@ -9,8 +9,12 @@ import Login from "../pages/Login";
 import Register from "../pages/Register";
 import Cart from "../pages/Cart";
 import Checkout from "../pages/Checkout";
-import Orders from "../pages/Orders";
+import OrderPage from "../pages/OrderPage";
 import AdminProducts from "../pages/AdminProducts";
+import Orders from "../pages/Orders";
+import Payment from "../pages/Payment";
+
+
 
 export default function AppRoutes({ layout }) {
   return (
@@ -44,7 +48,14 @@ export default function AppRoutes({ layout }) {
         <Route path="/register" element={<Register />} />
 
         <Route path="*" element={<div>Not Found</div>} />
-      </Routes>
+    
+      <Route path="/order" element={<ProtectedRoute />}>
+  <Route index element={<OrderPage />} />
+</Route>
+<Route path="/payment" element={<ProtectedRoute />}>
+  <Route index element={<Payment />} />
+</Route>
+</Routes>
     </>
   );
 }

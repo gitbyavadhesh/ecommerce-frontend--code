@@ -47,6 +47,9 @@ export default function Header() {
             <li className="nav-item">
               <NavLink className="nav-link" to="/cart">Cart ({count})</NavLink>
             </li>
+            <li className="nav-item">
+  <NavLink className="nav-link" to="/orders">Orders</NavLink>
+</li>
           </ul>
 
           <div className="d-flex align-items-center">

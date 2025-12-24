@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";   // 👈 navigate hook import
 import { formatINR } from "../utils/format";
 import { fetchProductById } from "../api/products";
 import { useCart } from "../hooks/useCart";
@@ -9,8 +9,9 @@ export default function ProductDetail() {
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const { addToCart } = useCart();
+  const navigate = useNavigate();   // 👈 navigate initialize
 
- useEffect(() => {
+  useEffect(() => {
     async function loadProduct() {
       try {
         const { data } = await fetchProductById(id); // ✅ use axiosClient
@@ -23,23 +24,6 @@ export default function ProductDetail() {
     }
     loadProduct();
   }, [id]);
-
-
-
-  // useEffect(() => {
-  //   async function fetchProduct() {
-  //     try {
-  //       const res = await fetch(`/api/products/getproduct/${id}`); // backend route
-  //       const data = await res.json();
-  //       setProduct(data);
-  //     } catch (err) {
-  //       console.error("Error fetching product:", err);
-  //     } finally {
-  //       setLoading(false);
-  //     }
-  //   }
-  //   fetchProduct();
-  // }, [id]);
 
   if (loading) return <div className="container mt-4">Loading...</div>;
   if (!product) return <div className="container mt-4">Product not found</div>;
@@ -62,8 +46,33 @@ export default function ProductDetail() {
         >
           Add to Cart
         </button>
-        <button className="btn btn-success">Create Order</button>
+
+        {/* ✅ Navigate to OrderPage with product state */}
+        <button
+          className="btn btn-success"
+          onClick={() => navigate("/order", { state: { product } })}
+        >
+          Create Order
+        </button>
       </div>
     </div>
   );
 }
+
+
+  // useEffect(() => {
+  //   async function fetchProduct() {
+  //     try {
+  //       const res = await fetch(`/api/products/getproduct/${id}`); // backend route
+  //       const data = await res.json();
+  //       setProduct(data);
+  //     } catch (err) {
+  //       console.error("Error fetching product:", err);
+  //     } finally {
+  //       setLoading(false);
+  //     }
+  //   }
+  //   fetchProduct();
+  // }, [id]);
+
+  
