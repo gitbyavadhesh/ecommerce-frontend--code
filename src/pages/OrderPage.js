@@ -17,13 +17,18 @@ export default function OrderPage() {
   const handleChange = (e) =>
     setForm({ ...form, [e.target.name]: e.target.value });
 
-  const handleProceed = () => {
+  const handleProceed = (e) => {
+     e.preventDefault(); // ⭐ stop form submit
+
     const orderData = {
       ...form,
       products: [{ productId: product._id, quantity: 1 }],
       totalPrice: product.price
     };
     localStorage.setItem("pendingOrder", JSON.stringify(orderData));
+     // ⭐ Debug log
+  console.log("Saved pendingOrder:", orderData);
+
     navigate("/payment");
   };
 

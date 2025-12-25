@@ -21,9 +21,19 @@ export default function CartProvider({ children }) {
     }
   };
 
-  useEffect(() => {
-    refresh();
-  }, [token]);
+useEffect(() => {
+  if (!token) {
+    // ⭐ Logout पर cart empty कर दो
+    setCart({ products: [] });
+    return;
+  }
+  refresh();
+}, [token]);
+
+
+  // useEffect(() => {
+  //   refresh();
+  // }, [token]);
 
   // ✅ single product add
   const addToCart = async (product, quantity = 1) => {
